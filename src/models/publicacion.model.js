@@ -1,0 +1,24 @@
+const {DataTypes} = require('sequelize');
+const sequelize = require('../../config/database');
+const Empleado = require('./empleado.model');
+
+const Publicacion = sequelize.define('Publicacion', {
+    titulo: { type: DataTypes.STRING, allowNull: false },
+    contenido: { type: DataTypes.TEXT, allowNull: false },
+    imagenAsociada: { type: DataTypes.TEXT, allowNull: true },
+    fechaPublicacion: { type: DataTypes.STRING, allowNull: false },
+    vigente: { type: DataTypes.BOOLEAN, defaultValue: true }
+},{
+    tableName: 'publicaciones',
+    timestamps: true,
+});
+
+    Empleado.hasMany(Publicacion, {
+        as: 'publicaciones',
+        foreignKey: 'empleadoId',
+    });
+    Publicacion.belongsTo(Empleado, { 
+        as: 'empleado'
+    });
+
+module.exports = Publicacion;

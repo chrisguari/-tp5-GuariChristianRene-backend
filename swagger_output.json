@@ -1,0 +1,611 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "API REST - Trabajo Práctico backend",
+    "description": "Documentación interactiva de los puntos 1, 2 y 3 utilizando Swagger.",
+    "version": "1.0.0"
+  },
+  "host": "localhost:3000",
+  "basePath": "/",
+  "tags": [
+    {
+      "name": "Socios",
+      "description": "Operaciones para el punto 1 (Socios)"
+    },
+    {
+      "name": "Transacciones",
+      "description": "Operaciones para el punto 2 (Log de transacciones)"
+    },
+    {
+      "name": "Empleados",
+      "description": "Operaciones para el punto 3 (Relación Empleados y Publicaciones)"
+    }
+  ],
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "paths": {
+    "/api/socio/": {
+      "get": {
+        "tags": [
+          "Socios"
+        ],
+        "summary": "Recuperar los socios ACTIVOS",
+        "description": "Filtra y retorna únicamente los socios cuyo estado sea activo.",
+        "responses": {
+          "200": {
+            "description": "Lista de socios activos obtenida con éxito.",
+            "schema": {
+              "$ref": "#/definitions/Socio"
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Socios"
+        ],
+        "summary": "Dar de alta un Socio",
+        "description": "",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Datos del socio a registrar.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Socio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Socios"
+        ],
+        "summary": "Eliminar un Socio",
+        "description": "Elimina de manera permanente un socio basándose en el ID provisto en la URL.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Socio eliminado correctamente."
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/socio/{id}": {
+      "delete": {
+        "tags": [
+          "Socios"
+        ],
+        "summary": "Eliminar un Socio",
+        "description": "Elimina un socio específico del sistema.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": ":id",
+            "in": "path",
+            "description": "ID del socio a eliminar.",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Socio eliminado con éxito.",
+            "schema": {
+              "$ref": "#/definitions/Socio"
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/transaccion/": {
+      "post": {
+        "tags": [
+          "Transacciones"
+        ],
+        "summary": "Dar de alta una Transacción (LOG)",
+        "description": "Registra un nuevo log de operación en el sistema guardando los idiomas, textos y el email del cliente.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Datos de la transacción a registrar.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Transaccion"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transacción registrada con éxito."
+          },
+          "400": {
+            "description": "Error en la solicitud o datos inválidos."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Transacciones"
+        ],
+        "summary": "Recuperar TODAS las Transacciones Registradas",
+        "description": "Retorna la lista completa con el historial de todos los logs de transacciones cargados.",
+        "responses": {
+          "200": {
+            "description": "Lista de transacciones recuperada exitosamente.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Transaccion"
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "400": {
+            "description": "Error al intentar obtener las transacciones."
+          }
+        }
+      }
+    },
+    "/api/transaccion/cliente/{email}": {
+      "get": {
+        "tags": [
+          "Transacciones"
+        ],
+        "summary": "Recuperar histórico de transacciones de un cliente por Email",
+        "description": "Filtra y devuelve todos los registros asociados al correo electrónico enviado como parámetro en la URL.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Email del cliente a consultar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial del cliente recuperado correctamente.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Transaccion"
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "400": {
+            "description": "Error al procesar la búsqueda por email."
+          }
+        }
+      }
+    },
+    "/api/transaccion/idiomas/{origen}/{destino}": {
+      "get": {
+        "tags": [
+          "Transacciones"
+        ],
+        "summary": "Recuperar transacciones por idiomas de Origen y Destino (PARAMS)",
+        "description": "Filtra las transacciones registradas que coincidan exactamente con el idioma de origen y destino provistos en la ruta.",
+        "parameters": [
+          {
+            "name": "origen",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Código de idioma de origen (Ej: es, en, fr)"
+          },
+          {
+            "name": "destino",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Código de idioma de destino (Ej: es, en, fr)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transacciones filtradas obtenidas con éxito.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Transaccion"
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "400": {
+            "description": "Error al filtrar las transacciones por idiomas."
+          }
+        }
+      }
+    },
+    "/api/empleado/": {
+      "post": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Dar de alta un Empleado (POST)",
+        "description": "Registra un nuevo empleado en el sistema.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Datos del empleado a crear.",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Empleado"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado creado con éxito."
+          },
+          "400": {
+            "description": "Error al procesar la solicitud."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Obtener todos los Empleados (GET)",
+        "description": "Retorna la lista completa de todos los empleados registrados.",
+        "responses": {
+          "200": {
+            "description": "Lista de empleados recuperada con éxito.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Empleado"
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/empleado/{id}": {
+      "get": {
+        "tags": [
+          "Empleados"
+        ],
+        "summary": "Obtener UN Empleado por ID (GET)",
+        "description": "Busca y retorna un único empleado mediante su identificador primario.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID del empleado a buscar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado encontrado.",
+            "schema": {
+              "$ref": "#/definitions/Empleado"
+            }
+          },
+          "500": {
+            "description": "Error al buscar el empleado."
+          }
+        }
+      }
+    },
+    "/api/publicacion/": {
+      "post": {
+        "tags": [
+          "Publicaciones"
+        ],
+        "summary": "Dar de alta una Publicación (POST)",
+        "description": "Crea una publicación vinculándola a un empleado enviando empleadoId en el cuerpo.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Datos de la publicación (incluir empleadoId).",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Publicacion"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publicación creada exitosamente."
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/publicacion/{id}": {
+      "get": {
+        "tags": [
+          "Publicaciones"
+        ],
+        "summary": "Obtener una Publicación por ID incluyendo información del Empleado",
+        "description": "Recupera una publicación específica y adjunta los datos seleccionados del empleado autor.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la publicación"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Publicación obtenida con éxito junto a su empleado."
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Publicaciones"
+        ],
+        "summary": "Eliminar una publicación (DELETE)",
+        "description": "Elimina físicamente el registro de la publicación usando su ID de la URL.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID de la publicación a eliminar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Publicaciones"
+        ],
+        "summary": "Modificar una publicación (PUT)",
+        "description": "Actualiza los datos de una publicación. Nota: El ID debe venir dentro del objeto JSON del body.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Datos modificados de la publicación (debe contener la propiedad id).",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Publicacion"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/publicacion/filtro/{titulo}/{vigente}": {
+      "get": {
+        "tags": [
+          "Publicaciones"
+        ],
+        "summary": "Búsqueda combinada de Publicaciones por Título y Vigente (PARAMS)",
+        "description": "Filtra las publicaciones basándose en los parámetros provistos en la ruta.",
+        "parameters": [
+          {
+            "name": "titulo",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Frase o título exacto a buscar"
+          },
+          {
+            "name": "vigente",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Estado booleano de la publicación (true/false)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Socio": {
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "example": "Carlos"
+        },
+        "apellido": {
+          "type": "string",
+          "example": "Tevez"
+        },
+        "foto": {
+          "type": "string",
+          "example": "foto"
+        },
+        "dni": {
+          "type": "string",
+          "example": "35123456"
+        },
+        "numeroSocio": {
+          "type": "number",
+          "example": 1045
+        },
+        "activo": {
+          "type": "boolean",
+          "example": true
+        }
+      }
+    },
+    "Transaccion": {
+      "type": "object",
+      "properties": {
+        "idiomaOrigen": {
+          "type": "string",
+          "example": "es"
+        },
+        "textoOrigen": {
+          "type": "string",
+          "example": "150"
+        },
+        "idiomaDestino": {
+          "type": "string",
+          "example": "en"
+        },
+        "textoDestino": {
+          "type": "string",
+          "example": "145"
+        },
+        "emailCliente": {
+          "type": "string",
+          "example": "cliente@correo.com"
+        }
+      }
+    },
+    "Empleado": {
+      "type": "object",
+      "properties": {
+        "apellido": {
+          "type": "string",
+          "example": "Gómez"
+        },
+        "nombre": {
+          "type": "string",
+          "example": "Ana"
+        },
+        "dni": {
+          "type": "string",
+          "example": "28999111"
+        },
+        "email": {
+          "type": "string",
+          "example": "ana.gomez@empresa.com"
+        }
+      }
+    },
+    "Publicacion": {
+      "type": "object",
+      "properties": {
+        "titulo": {
+          "type": "string",
+          "example": "Comunicado Interno"
+        },
+        "contenido": {
+          "type": "string",
+          "example": "Texto detallado de la publicación..."
+        },
+        "imagenAsociada": {
+          "type": "string",
+          "example": "data:image/png;base64,iVBORw0KGgo..."
+        },
+        "fechaPublicacion": {
+          "type": "string",
+          "example": "15-06-2026"
+        },
+        "empleadoId": {
+          "type": "number",
+          "example": 1
+        },
+        "vigente": {
+          "type": "boolean",
+          "example": true
+        }
+      }
+    }
+  }
+}
